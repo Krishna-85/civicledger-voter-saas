@@ -17,27 +17,6 @@
       ]
     },
     {
-      "collectionGroup": "voters",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "epicId", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "voters",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "voterName", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "auditLogs",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "createdAt", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "subscriptions",
       "queryScope": "COLLECTION",
       "fields": [
