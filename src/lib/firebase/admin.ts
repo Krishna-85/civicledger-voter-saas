@@ -12,10 +12,14 @@ export interface FirebaseAdminConfig {
 export function getFirebaseAdminConfig(): FirebaseAdminConfig | null {
   const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID?.trim();
   const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL?.trim();
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(
-    /\\n/g,
-    "\n"
-  ).trim();
+  let privateKey = (process.env.FIREBASE_ADMIN_PRIVATE_KEY ?? "").trim();
+  if (
+    (privateKey.startsWith('"') && privateKey.endsWith('"')) ||
+    (privateKey.startsWith("'") && privateKey.endsWith("'"))
+  ) {
+    privateKey = privateKey.slice(1, -1);
+  }
+  privateKey = privateKey.replace(/\\n/g, "\n").trim();
 
   if (!projectId || !clientEmail || !privateKey) {
     return null;

@@ -261,17 +261,20 @@ export async function POST(request: NextRequest) {
         }),
       ]);
 
-      await adminDb.collection("auditLogs").add({
-        tenantId,
-        actorUserId: session.userId,
-        actorEmail: session.email,
-        actorRole: session.role,
-        action: "auth.login",
-        entityType: "session",
-        entityId: session.userId,
-        summary: `Signed in via Firebase Auth (${session.role})`,
-        createdAt: now.toISOString(),
-      });
+      await adminDb
+        .collection("auditLogs")
+        .add({
+          tenantId,
+          actorUserId: session.userId,
+          actorEmail: session.email,
+          actorRole: session.role,
+          action: "auth.login",
+          entityType: "session",
+          entityId: session.userId,
+          summary: `Signed in via Firebase Auth (${session.role})`,
+          createdAt: now.toISOString(),
+        })
+        .catch(() => undefined);
 
       const response = NextResponse.json({ session });
       response.cookies.set({
