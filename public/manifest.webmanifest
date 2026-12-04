@@ -1,0 +1,16 @@
+{
+  "name": "CivicLedger Voter SaaS",
+  "short_name": "CivicLedger",
+  "description": "Offline-capable multi-tenant Enterprise Voter Management SaaS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#5865F2",
+  "icons": [
+    {
+      "src": "/next.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

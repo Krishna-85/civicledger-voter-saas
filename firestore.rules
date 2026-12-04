@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() && request.auth.token.role == 'super_admin';
+    }
+
+    function isTenantMember(tenantId) {
+      return isAuthenticated()
+        && request.auth.token.tenantId == tenantId
+        && request.auth.token.subscriptionStatus == 'active';
+    }
+
+    function isTenantManager(tenantId) {
+      return isTenantMember(tenantId)
+        && (request.auth.token.role == 'client_admin' || request.auth.token.role == 'client_manager');
+    }
+
+    // Super Admin global collections
+    match /tenants/{tenantId} {
+      allow read: if isSuperAdmin() || isTenantMember(tenantId);
+      allow write: if isSuperAdmin();
+
+      match /voters/{voterId} {
+        allow read: if isTenantMember(tenantId);
+        allow create, update: if isTenantMember(tenantId);
+        allow delete: if isTenantManager(tenantId);
+      }
+
+      match /booths/{boothId} {
+        allow read: if isTenantMember(tenantId);
+        allow write: if isTenantManager(tenantId);
+      }
+
+      match /lists/{listId} {
+        allow read: if isTenantMember(tenantId);
+        allow write: if isTenantManager(tenantId);
+      }
+
+      match /contacts/{contactId} {
+        allow read: if isTenantMember(tenantId);
+        allow create, update: if isTenantMember(tenantId);
+        allow delete: if isTenantManager(tenantId);
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isTenantMember(tenantId);
+        allow create, delete: if isTenantManager(tenantId);
+        allow update: if isTenantMember(tenantId);
+      }
+
+      match /workers/{workerId} {
+        allow read: if isTenantMember(tenantId);
+        allow write: if isTenantManager(tenantId);
+      }
+
+      match /surveys/{surveyId} {
+        allow read: if isTenantMember(tenantId);
+        allow write: if isTenantManager(tenantId);
+      }
+
+      match /surveyResponses/{responseId} {
+        allow read: if isTenantMember(tenantId);
+        allow create: if isTenantMember(tenantId);
+        allow update, delete: if isTenantManager(tenantId);
+      }
+
+      match /savedSearches/{searchId} {
+        allow read, write: if isTenantMember(tenantId);
+      }
+
+      match /pannaAssignments/{assignmentId} {
+        allow read: if isTenantMember(tenantId);
+        allow update: if isTenantMember(tenantId);
+        allow create, delete: if isTenantManager(tenantId);
+      }
+
+      match /grievances/{grievanceId} {
+        allow read, create, update: if isTenantMember(tenantId);
+        allow delete: if isTenantManager(tenantId);
+      }
+
+      match /importHistory/{historyId} {
+        allow read: if isTenantMember(tenantId);
+        allow create: if isTenantManager(tenantId);
+      }
+
+      match /settings/{docId} {
+        allow read: if isTenantMember(tenantId);
+        allow write: if isTenantMember(tenantId) && request.auth.token.role == 'client_admin';
+      }
+
+      match /auditLogs/{logId} {
+        allow read: if isSuperAdmin() || isTenantManager(tenantId);
+        allow write: if false; // Server / Admin SDK only
+      }
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if isSuperAdmin()
+        || (isAuthenticated() && resource.data.tenantId == request.auth.token.tenantId);
+      allow write: if false; // Server / Admin SDK only
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isSuperAdmin()
+        || (isAuthenticated() && resource.data.tenantId == request.auth.token.tenantId);
+      allow write: if false; // Server / Admin SDK only
+    }
+
+    match /systemSettings/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow write: if false; // Server / Admin SDK only
+    }
+
+    match /users/{userId} {
+      allow read: if isSuperAdmin() || (isAuthenticated() && request.auth.uid == userId);
+      allow write: if false; // Server / Admin SDK only
+    }
+  }
+}

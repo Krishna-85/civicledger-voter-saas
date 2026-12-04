@@ -1,0 +1,13 @@
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 4
+
+env:
+  - variable: NEXT_PUBLIC_DATA_PROVIDER
+    value: local
+  - variable: NEXT_PUBLIC_APP_NAME
+    value: CivicLedger Enterprise
+  - variable: NEXT_PUBLIC_DEFAULT_LOCALE
+    value: en
